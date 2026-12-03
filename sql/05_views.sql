@@ -44,13 +44,14 @@ LIMIT 10;
 -- Jugadores con más puntos (sin equipos genéricos)
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW top_players AS
-SELECT mw.winner_name,
+SELECT p.player_name,
        COUNT(*)                    AS wins_report,
        SUM(t.points_by_tournament) AS points
 FROM meta_winners mw
+JOIN players p     ON p.pk_player = mw.fk_player
 JOIN tournaments t ON t.pk_tournament = mw.fk_tournament
-WHERE mw.winner_name NOT IN ('Japan Flagships', 'Japan Flagship', 'SEA Flagships')
-GROUP BY mw.winner_name
+WHERE p.player_name NOT IN ('Japan Flagships', 'Japan Flagship', 'SEA Flagships')
+GROUP BY p.player_name
 ORDER BY points DESC
 LIMIT 25;
 
@@ -60,14 +61,14 @@ LIMIT 25;
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW top_decks_view AS
 SELECT rank_number, pk_card, colour_complete, card_name,
-       fk_winner_deck, winner_name, points, winner_date
+       fk_winner_deck, player_name, points, winner_date
 FROM (
     SELECT vtl.rank_number,
            vtl.pk_card,
            vtl.colour_complete,
            vtl.card_name,
            wdd.fk_winner_deck,
-           wd.winner_name,
+           p.player_name,
            vtp.points,
            wd.winner_date,
            ROW_NUMBER() OVER (PARTITION BY vtl.pk_card
@@ -75,7 +76,8 @@ FROM (
     FROM top_leaders vtl
     JOIN winner_deck_detail wdd ON wdd.fk_card = vtl.pk_card
     JOIN winner_decks wd        ON wd.pk_winner_deck = wdd.fk_winner_deck
-    LEFT JOIN top_players vtp   ON vtp.winner_name = wd.winner_name
+    JOIN players p              ON p.pk_player = wd.fk_player
+    LEFT JOIN top_players vtp   ON vtp.player_name = p.player_name
 ) x
 WHERE rn <= 5;
 

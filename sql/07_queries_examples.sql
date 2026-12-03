@@ -24,11 +24,12 @@ ORDER BY power DESC
 -- SEC 9.1.2 WINNER DECKS
 -- Muestra los mazos ganadores con su nombre y fecha
 SELECT 
-	pk_winner_deck, 
-	winner_name AS 'Nombre del ganador', 
-  	winner_date AS 'Fecha cuando gano', 
-    	fk_tournament AS 'Torneo'
-FROM winner_decks
+	wd.pk_winner_deck, 
+	p.player_name AS 'Nombre del ganador', 
+  	wd.winner_date AS 'Fecha cuando gano', 
+    	wd.fk_tournament AS 'Torneo'
+FROM winner_decks wd
+JOIN players p ON p.pk_player = wd.fk_player
 ORDER BY winner_date DESC
 ;
 
@@ -46,7 +47,7 @@ ORDER BY POWER DESC
 -- Muestra los mazos ganadores con su líder, torneo, formato y fecha
 SELECT 
 wd.pk_winner_deck, 
-wd.winner_name, 
+p.player_name, 
 cl.card_name AS leader_name, 
 t.name_tournament, 
 fg.format_name, 
@@ -56,6 +57,7 @@ JOIN winner_deck_detail wdd ON wd.pk_winner_deck = wdd.fk_winner_deck
 JOIN cardlist cl ON wdd.fk_card = cl.pk_card
 JOIN tournaments t ON wd.fk_tournament = t.pk_tournament
 JOIN format_game fg ON wd.fk_format = fg.pk_format
+JOIN players p ON wd.fk_player = p.pk_player
 JOIN card_type ct ON cl.fk_card_type = ct.pk_card_type
 WHERE ct.card_type_name = 'Leader'
 ORDER BY wd.winner_date DESC

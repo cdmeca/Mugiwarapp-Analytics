@@ -21,7 +21,7 @@ CREATE TABLE format_game (
 );
 
 CREATE TABLE tournaments (
-    pk_tournament        INT PRIMARY KEY,
+    pk_tournament        INT PRIMARY KEY AUTO_INCREMENT,
     name_tournament      VARCHAR(45),
     points_by_tournament INT
 );
@@ -162,27 +162,37 @@ CREATE TABLE user_deck_detail (
 -- 4. Datos de metajuego (torneos asiáticos)
 --    Los nombres pueden contener kanji y emojis: por eso la base es utf8mb4.
 -- -----------------------------------------------------------------------------
+-- Jugadores (un nombre = un jugador). Antes el nombre se repetía como texto.
+CREATE TABLE players (
+    pk_player   INT PRIMARY KEY AUTO_INCREMENT,
+    player_name VARCHAR(100) NOT NULL UNIQUE    -- los equipos genéricos (p. ej. "Japan Flagships") también son filas
+);
+
 CREATE TABLE meta_winners (
-    pk_champion   INT PRIMARY KEY,
+    pk_champion   INT PRIMARY KEY AUTO_INCREMENT,
     fk_tournament INT NOT NULL,
-    winner_name   VARCHAR(100),
+    fk_player     INT,
     winner_date   DATE,
     fk_card       INT,                          -- líder del mazo ganador
     CONSTRAINT fk_winner_tournament_meta FOREIGN KEY (fk_tournament) REFERENCES tournaments(pk_tournament)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_meta_player            FOREIGN KEY (fk_player)     REFERENCES players(pk_player)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_leader_card_meta       FOREIGN KEY (fk_card)       REFERENCES cardlist(pk_card)
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
 CREATE TABLE winner_decks (
-    pk_winner_deck INT PRIMARY KEY,
+    pk_winner_deck INT PRIMARY KEY AUTO_INCREMENT,
     fk_format      INT NOT NULL,
     winner_date    DATE,
     fk_tournament  INT NOT NULL,
-    winner_name    VARCHAR(100),                -- opcional (antes el comentario decía NOT NULL)
+    fk_player      INT,                         -- NULL si el jugador es desconocido
     CONSTRAINT fk_winner_tournament_decks FOREIGN KEY (fk_tournament) REFERENCES tournaments(pk_tournament)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_winner_format           FOREIGN KEY (fk_format)     REFERENCES format_game(pk_format)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_winner_player           FOREIGN KEY (fk_player)     REFERENCES players(pk_player)
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
